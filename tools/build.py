@@ -65,8 +65,10 @@ for folder in sorted((ROOT / 'transcripts').iterdir()):
             body = text.split('---')[1].strip()
             name = filename(slug, mode, length)
             pages[str(length)][mode] = name
+            assert (DOCS / 'assets/icons' / (slug + '.svg')).is_file()
+            story_icon = f'<img class="story-icon" src="assets/icons/{slug}.svg" width="64" height="64" alt="" aria-hidden="true">'
             style = 'One natural reading voice' if mode == 'narrator' else 'Speaker labels for character voices'
-            top = f'<a class="back" href="index.html">All stories</a><p class="eyebrow">DETECTIVE RILEY · STORY {number}</p><h1>{esc(title)}</h1><p class="subtitle">About {length} minutes · {style}</p>'
+            top = f'<a class="back" href="index.html">All stories</a><div class="story-heading-icon">{story_icon}</div><p class="eyebrow">DETECTIVE RILEY · STORY {number}</p><h1>{esc(title)}</h1><p class="subtitle">About {length} minutes · {style}</p>'
             length_options = options([(str(n), f'{n} minutes') for n in LENGTHS], str(length))
             mode_options = options([('narrator', 'Single narrator'), ('voices', 'Character voices')], mode)
             bar = f'''<div class="toolbar" aria-label="Reading settings"><div class="edition-settings"><div class="format-label"><label for="length">Story length</label><select id="length">{length_options}</select></div><div class="format-label"><label for="format">Reading style</label><select id="format">{mode_options}</select></div></div><div class="settings"><button id="smaller" aria-label="Smaller text">A−</button><button id="larger" aria-label="Larger text">A+</button><button id="theme" aria-label="Toggle dark mode">Dark mode</button><button id="cues" aria-pressed="true">Pause cues</button></div></div>'''
@@ -80,7 +82,7 @@ subtitles = json.loads((ROOT / 'tools/library-descriptions.json').read_text())
 cards = []
 for item in catalog:
     subtitle = subtitles[item['slug']]
-    cards.append(f'''<a class="card" data-story-link="{item['slug']}" href="{item['pages']['10']['narrator']}"><span class="number">CASE {item['number'].zfill(2)}</span><h2>{esc(item['title'])}</h2><p>{esc(subtitle)}</p><span class="card-meta"><span class="card-length">10</span> min · Read story</span></a>''')
+    cards.append(f'''<a class="card" data-story-link="{item['slug']}" href="{item['pages']['10']['narrator']}"><div class="card-top"><span class="number">CASE {item['number'].zfill(2)}</span><span class="card-icon"><img src="assets/icons/{item['slug']}.svg" width="64" height="64" alt="" aria-hidden="true"></span></div><h2>{esc(item['title'])}</h2><p>{esc(subtitle)}</p><span class="card-meta"><span class="card-length">10</span> min · Read story</span></a>''')
 shelf_length = '<div class="shelf-length"><label for="shelf-length">How much story time?</label><select id="shelf-length">' + options([(str(n), f'{n} minutes') for n in LENGTHS], '10') + '</select></div>'
 (DOCS / 'index.html').write_text(head('The Adventures of Detective Riley') + '''<body class="shelf"><header><div class="brand-mark" aria-hidden="true">R</div><p class="eyebrow">CURIOUS CLUES. CLEVER CREATIONS.</p><h1>The Adventures of<br>Detective Riley</h1><p class="subtitle">A shelf of curious mysteries. One hungry, hilarious partner.<br>Pick a story and settle in together.</p><button id="theme" aria-label="Toggle dark mode">Dark mode</button></header><main id="shelf"><div id="resume"></div>''' + shelf_length + '<div class="cards">' + ''.join(cards) + '''</div><p class="shelf-note">Choose 5, 10 or 15 minutes. Each version tells the complete story, with more detail in longer editions. Start with a single narrator, or switch to character voices inside any story. Reading times vary with your pace.</p></main><footer><p>Think it, build it, solve it!</p></footer></body></html>''')
 (DOCS / '.nojekyll').touch()
