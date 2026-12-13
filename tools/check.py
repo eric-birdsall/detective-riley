@@ -43,6 +43,10 @@ for path in build.DOCS.glob('*.html'):
     for target in p.links:
         if not target.startswith(('http:','https:','#','mailto:')):
             assert (path.parent/target.split('#')[0]).is_file(),(path,target)
-assert len(list(build.DOCS.glob('*.html')))==31
+expected=len(build.catalog)*len(build.LENGTHS)*len(build.MODES)
+assert len(list(build.DOCS.glob('*.html')))==expected+1
+shelf=(build.DOCS/'index.html').read_text()
+for story in build.catalog:
+    assert shelf.count('data-story-link="'+story['slug']+'"')==1, story['slug']
 print('\n'.join(report))
-print('PASS: 30 editions, correct selected controls, word-count ordering, exact anchors and all local links.')
+print(f'PASS: {expected} editions, shelf coverage, correct selected controls, word-count ordering, exact anchors and all local links.')

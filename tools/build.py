@@ -76,11 +76,12 @@ for folder in sorted((ROOT / 'transcripts').iterdir()):
     catalog.append({'title': title, 'number': number, 'pages': pages, 'slug': slug})
 
 (DOCS / 'assets/catalog.json').write_text(json.dumps(catalog, ensure_ascii=False))
-subtitles = ['A snack mystery with picture clues.', 'A little bridge, a big building challenge.', 'Follow a missing puddle through the water cycle.', 'A toy turtle and a very curious race.', 'A gentle mystery about light and shadows.']
+subtitles = json.loads((ROOT / 'tools/library-descriptions.json').read_text())
 cards = []
-for item, subtitle in zip(catalog, subtitles):
-    cards.append(f'''<a class="card" data-story-link="{item['slug']}" href="{item['pages']['10']['narrator']}"><span class="number">CASE {item['number'].zfill(2)}</span><h2>{esc(item['title'])}</h2><p>{subtitle}</p><span class="card-meta"><span class="card-length">10</span> min · Read story</span></a>''')
+for item in catalog:
+    subtitle = subtitles[item['slug']]
+    cards.append(f'''<a class="card" data-story-link="{item['slug']}" href="{item['pages']['10']['narrator']}"><span class="number">CASE {item['number'].zfill(2)}</span><h2>{esc(item['title'])}</h2><p>{esc(subtitle)}</p><span class="card-meta"><span class="card-length">10</span> min · Read story</span></a>''')
 shelf_length = '<div class="shelf-length"><label for="shelf-length">How much story time?</label><select id="shelf-length">' + options([(str(n), f'{n} minutes') for n in LENGTHS], '10') + '</select></div>'
-(DOCS / 'index.html').write_text(head('The Adventures of Detective Riley') + '''<body class="shelf"><header><div class="brand-mark" aria-hidden="true">R</div><p class="eyebrow">CURIOUS CLUES. CLEVER CREATIONS.</p><h1>The Adventures of<br>Detective Riley</h1><p class="subtitle">Five little mysteries. One hungry, hilarious partner.<br>Pick a story and settle in together.</p><button id="theme" aria-label="Toggle dark mode">Dark mode</button></header><main id="shelf"><div id="resume"></div>''' + shelf_length + '<div class="cards">' + ''.join(cards) + '''</div><p class="shelf-note">Choose 5, 10 or 15 minutes. Each version tells the complete story, with more detail in longer editions. Start with a single narrator, or switch to character voices inside any story. Reading times vary with your pace.</p></main><footer><p>Think it, build it, solve it!</p></footer></body></html>''')
+(DOCS / 'index.html').write_text(head('The Adventures of Detective Riley') + '''<body class="shelf"><header><div class="brand-mark" aria-hidden="true">R</div><p class="eyebrow">CURIOUS CLUES. CLEVER CREATIONS.</p><h1>The Adventures of<br>Detective Riley</h1><p class="subtitle">A shelf of curious mysteries. One hungry, hilarious partner.<br>Pick a story and settle in together.</p><button id="theme" aria-label="Toggle dark mode">Dark mode</button></header><main id="shelf"><div id="resume"></div>''' + shelf_length + '<div class="cards">' + ''.join(cards) + '''</div><p class="shelf-note">Choose 5, 10 or 15 minutes. Each version tells the complete story, with more detail in longer editions. Start with a single narrator, or switch to character voices inside any story. Reading times vary with your pace.</p></main><footer><p>Think it, build it, solve it!</p></footer></body></html>''')
 (DOCS / '.nojekyll').touch()
-print(f'Built {len(catalog)} stories × {len(LENGTHS)} lengths × {len(MODES)} styles = 30 reading pages, plus shelf.')
+print(f'Built {len(catalog)} stories × {len(LENGTHS)} lengths × {len(MODES)} styles = {len(catalog) * len(LENGTHS) * len(MODES)} reading pages, plus shelf.')

@@ -1,6 +1,6 @@
 # The Adventures of Detective Riley
 
-A simple, mobile-friendly story reader for GitHub Pages. Five complete stories, each in 5-, 10- and 15-minute editions, with single-narrator and character-voice formats at every length. Includes text-size controls, optional pause cues, light/dark themes and reading-position memory on the same browser/device. No accounts, analytics, third-party scripts or audio.
+A simple, mobile-friendly story reader for GitHub Pages. Ten complete stories, each in 5-, 10- and 15-minute editions, with single-narrator and character-voice formats at every length. Includes text-size controls, optional pause cues, light/dark themes and reading-position memory on the same browser/device. No accounts, analytics, third-party scripts or audio.
 
 ## Content
 
@@ -31,3 +31,7 @@ Choose the length on the shelf or inside any story. All lengths have complete en
 For each story, `5min-parent-recording-v0.1.md` / `15min-parent-recording-v0.1.md` are the labeled editions, and `5min-single-narrator-v0.1.md` / `15min-single-narrator-v0.1.md` are their prose-attribution companions. Original ten-minute source files are unchanged.
 
 Checks: `python3 tools/check.py` and `node --check docs/assets/reader.js`.
+
+## Stories 6–10
+
+Added five standalone science/thinking adventures: Hammy’s Particularly Puzzling Tummy, The Magnificently Magnetic Mystery, The Ridiculously Ridiculous Robot, The Absolutely Absurd Airport Adventure, and The Case of the Bouncing Burping Bubbles. Each has authored 5/10/15-minute editions in both narration styles. Nonspoken source notes stay in each Markdown transcript. No audio is generated. Actual reading times depend on performance pace.
