@@ -3,7 +3,8 @@
  const get=(k,fallback)=>{try{return JSON.parse(localStorage.getItem('riley:'+k))??fallback}catch{return fallback}};
  const set=(k,v)=>{try{localStorage.setItem('riley:'+k,JSON.stringify(v))}catch{}};
  const validLength=v=>[5,10,15].includes(Number(v))?Number(v):10;
- const urlFor=(story,mode,length)=>story+'-'+mode+(length===10?'':'-'+length)+'.html';
+ const pageVersion=document.documentElement.dataset.version;
+ const urlFor=(story,mode,length)=>story+'-'+mode+(length===10?'':'-'+length)+'.html'+(pageVersion?'?v='+encodeURIComponent(pageVersion):'');
  const body=document.body;
  let dark=get('dark',window.matchMedia('(prefers-color-scheme: dark)').matches);
  let size=Math.max(17,Math.min(30,Number(get('size',21))||21));

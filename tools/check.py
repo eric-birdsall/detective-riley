@@ -2,6 +2,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 import re
+from urllib.parse import urlsplit
 import build
 
 class Page(HTMLParser):
@@ -47,7 +48,7 @@ for path in build.DOCS.glob('*.html'):
     p=Page();p.feed(text)
     for target in p.links:
         if not target.startswith(('http:','https:','#','mailto:')):
-            assert (path.parent/target.split('#')[0]).is_file(),(path,target)
+            assert (path.parent/urlsplit(target).path).is_file(),(path,target)
 expected=len(build.catalog)*len(build.LENGTHS)*len(build.MODES)
 assert len(list(build.DOCS.glob('*.html')))==expected+1
 shelf=(build.DOCS/'index.html').read_text()
