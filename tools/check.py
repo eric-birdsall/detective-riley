@@ -39,7 +39,12 @@ for folder in sorted((build.ROOT/'transcripts').iterdir()):
         assert counts[mode][0]<counts[mode][1]<counts[mode][2]
     report.append(f'{folder.name[:6]}: voices {counts["voices"]}; single narrator {counts["narrator"]}')
 for path in build.DOCS.glob('*.html'):
-    p=Page();p.feed(path.read_text())
+    text=path.read_text()
+    assert '<style>' in text and '<script>' in text
+    assert 'rel="stylesheet"' not in text
+    assert '<img ' not in text
+    assert '<svg ' in text
+    p=Page();p.feed(text)
     for target in p.links:
         if not target.startswith(('http:','https:','#','mailto:')):
             assert (path.parent/target.split('#')[0]).is_file(),(path,target)

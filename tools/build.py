@@ -46,8 +46,18 @@ def render_body(body):
 def options(values, selected):
     return ''.join(f'<option value="{value}"' + (' selected' if value == selected else '') + f'>{label}</option>' for value, label in values)
 
+def story_symbol(slug, css_class=''):
+    # Keep icons in the document so a failed secondary request cannot hide them.
+    svg = (DOCS / 'assets/icons' / (slug + '.svg')).read_text().strip()
+    return svg.replace('<svg ', f'<svg class="{esc(css_class)}" width="64" height="64" aria-hidden="true" focusable="false" ', 1)
+
 def head(title):
-    return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102a43"><title>{esc(title)}</title><link rel="stylesheet" href="assets/style.css"><script src="assets/reader.js" defer></script></head>'
+    # Bundle the tiny assets: in-app browsers may fail or cache separate CSS/icon requests.
+    css = (DOCS / 'assets/style.css').read_text()
+    javascript = (DOCS / 'assets/reader.js').read_text()
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102a43"><title>{esc(title)}</title><style>{css}</style><script>document.addEventListener('DOMContentLoaded', () => {{
+{javascript}
+}}, {{once: true}});</script></head>'''
 
 catalog = []
 for folder in sorted((ROOT / 'transcripts').iterdir()):
@@ -66,7 +76,7 @@ for folder in sorted((ROOT / 'transcripts').iterdir()):
             name = filename(slug, mode, length)
             pages[str(length)][mode] = name
             assert (DOCS / 'assets/icons' / (slug + '.svg')).is_file()
-            story_icon = f'<img class="story-icon" src="assets/icons/{slug}.svg" width="64" height="64" alt="" aria-hidden="true">'
+            story_icon = story_symbol(slug, 'story-icon')
             style = 'One natural reading voice' if mode == 'narrator' else 'Speaker labels for character voices'
             top = f'<a class="back" href="index.html">All stories</a><div class="story-heading-icon">{story_icon}</div><p class="eyebrow">DETECTIVE RILEY · STORY {number}</p><h1>{esc(title)}</h1><p class="subtitle">About {length} minutes · {style}</p>'
             length_options = options([(str(n), f'{n} minutes') for n in LENGTHS], str(length))
@@ -82,7 +92,7 @@ subtitles = json.loads((ROOT / 'tools/library-descriptions.json').read_text())
 cards = []
 for item in catalog:
     subtitle = subtitles[item['slug']]
-    cards.append(f'''<a class="card" data-story-link="{item['slug']}" href="{item['pages']['10']['narrator']}"><div class="card-top"><span class="number">CASE {item['number'].zfill(2)}</span><span class="card-icon"><img src="assets/icons/{item['slug']}.svg" width="64" height="64" alt="" aria-hidden="true"></span></div><h2>{esc(item['title'])}</h2><p>{esc(subtitle)}</p><span class="card-meta"><span class="card-length">10</span> min · Read story</span></a>''')
+    cards.append(f'''<a class="card" data-story-link="{item['slug']}" href="{item['pages']['10']['narrator']}"><div class="card-top"><span class="number">CASE {item['number'].zfill(2)}</span><span class="card-icon">{story_symbol(item['slug'])}</span></div><h2>{esc(item['title'])}</h2><p>{esc(subtitle)}</p><span class="card-meta"><span class="card-length">10</span> min · Read story</span></a>''')
 shelf_length = '<div class="shelf-length"><label for="shelf-length">How much story time?</label><select id="shelf-length">' + options([(str(n), f'{n} minutes') for n in LENGTHS], '10') + '</select></div>'
 (DOCS / 'index.html').write_text(head('The Adventures of Detective Riley') + '''<body class="shelf"><header><div class="brand-mark" aria-hidden="true">R</div><p class="eyebrow">CURIOUS CLUES. CLEVER CREATIONS.</p><h1>The Adventures of<br>Detective Riley</h1><p class="subtitle">A shelf of curious mysteries. One hungry, hilarious partner.<br>Pick a story and settle in together.</p><button id="theme" aria-label="Toggle dark mode">Dark mode</button></header><main id="shelf"><div id="resume"></div>''' + shelf_length + '<div class="cards">' + ''.join(cards) + '''</div><p class="shelf-note">Choose 5, 10 or 15 minutes. Each version tells the complete story, with more detail in longer editions. Start with a single narrator, or switch to character voices inside any story. Reading times vary with your pace.</p></main><footer><p>Think it, build it, solve it!</p></footer></body></html>''')
 (DOCS / '.nojekyll').touch()
